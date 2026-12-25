@@ -18,52 +18,52 @@ const SOL = 1e9;
 const FEE = 0.0125; // protocol 95bps + creator 30bps, the fallback pair
 
 // Entry gate (crowd + dip, relative strength by score below).
-const WIN = Number(process.env.P_WIN ?? 60); // slots of tape the crowd is measured over
-const MIN_AGE = Number(process.env.P_MIN_AGE ?? 20);
-const MAX_AGE = Number(process.env.P_MAX_AGE ?? 600);
-const MIN_RQ = Number(process.env.P_MIN_RQ ?? 2); // real SOL reserve bounds at entry
-const MAX_RQ = Number(process.env.P_MAX_RQ ?? 70);
-const MIN_TRADES_WIN = Number(process.env.P_MIN_TRADES_WIN ?? 10);
-const MIN_BUYERS = Number(process.env.P_MIN_BUYERS ?? 9); // distinct buyers inside WIN
-const MIN_NET = Number(process.env.P_MIN_NET ?? 3); // net SOL inflow inside WIN
-const MIN_PR = Number(process.env.P_MIN_PR ?? 1.3); // price vs launch price: proven, not virgin
-const MAX_PR = Number(process.env.P_MAX_PR ?? 3.5);
-const DIP_LO = Number(process.env.P_DIP_LO ?? 0.3); // price vs its own peak: a dip, not a collapse
-const DIP_HI = Number(process.env.P_DIP_HI ?? 1.01); // ...and not still pinned at the peak
-const MAX_SELL_SHARE = Number(process.env.P_MAX_SELL_SHARE ?? 1.0);
-const MAX_SINGLE_SHARE = Number(process.env.P_MAX_SINGLE_SHARE ?? 0.75);
-const FRESH = Number(process.env.P_FRESH ?? 25); // last trade within this many slots
-const PROBE_SOL = Number(process.env.P_PROBE_SOL ?? 0.12);
+const WIN = 60; // slots of tape the crowd is measured over
+const MIN_AGE = 20;
+const MAX_AGE = 600;
+const MIN_RQ = 2; // real SOL reserve bounds at entry
+const MAX_RQ = 70;
+const MIN_TRADES_WIN = 10;
+const MIN_BUYERS = 9; // distinct buyers inside WIN
+const MIN_NET = 3; // net SOL inflow inside WIN
+const MIN_PR = 1.3; // price vs launch price: proven, not virgin
+const MAX_PR = 3.5;
+const DIP_LO = 0.3; // price vs its own peak: a dip, not a collapse
+const DIP_HI = 1.01; // ...and not still pinned at the peak
+const MAX_SELL_SHARE = 1.0;
+const MAX_SINGLE_SHARE = 0.75;
+const FRESH = 25; // last trade within this many slots
+const PROBE_SOL = 0.12;
 const MIN_BUY = 0.02;
-const MAX_ENTRIES = Number(process.env.P_MAX_ENTRIES ?? 2); // entries per mint over the run
-const COOLDOWN = Number(process.env.P_COOLDOWN ?? 1500); // slots after an exit before re-entry
-const MAX_EXPOSURE = Number(process.env.P_MAX_EXPOSURE ?? 8.5); // SOL at cost across positions
+const MAX_ENTRIES = 2; // entries per mint over the run
+const COOLDOWN = 1500; // slots after an exit before re-entry
+const MAX_EXPOSURE = 8.5; // SOL at cost across positions
 
 // Exits.
-const STOP = Number(process.env.P_STOP ?? 0.1);
+const STOP = 0.1;
 const STOP_MIN_AGE = 15;
-const BANK1_MULT = Number(process.env.P_BANK1_MULT ?? 2.2);
-const BANK1_FRAC = Number(process.env.P_BANK1_FRAC ?? 0.3);
-const BANK2_MULT = Number(process.env.P_BANK2_MULT ?? 2.4);
-const BANK2_FRAC = Number(process.env.P_BANK2_FRAC ?? 0.5);
-const TRAIL_ARM = Number(process.env.P_TRAIL_ARM ?? 1.08); // trail arms once value reached cost * this
-const TRAIL = Number(process.env.P_TRAIL ?? 0.6); // sell when value falls this far from its peak
-const STALL_AGE = Number(process.env.P_STALL_AGE ?? 150);
-const STALL_SLOTS = Number(process.env.P_STALL_SLOTS ?? 30); // no buy trade for this long = flow stalled
-const STALL_MULT_MAX = Number(process.env.P_STALL_MULT_MAX ?? 1.3);
-const MAX_HOLD = Number(process.env.P_MAX_HOLD ?? 300); // slots; winners above HOLD_IF_UP may run longer
-const HOLD_IF_UP = Number(process.env.P_HOLD_IF_UP ?? 1.6);
+const BANK1_MULT = 2.2;
+const BANK1_FRAC = 0.3;
+const BANK2_MULT = 2.4;
+const BANK2_FRAC = 0.5;
+const TRAIL_ARM = 1.08; // trail arms once value reached cost * this
+const TRAIL = 0.6; // sell when value falls this far from its peak
+const STALL_AGE = 150;
+const STALL_SLOTS = 30; // no buy trade for this long = flow stalled
+const STALL_MULT_MAX = 1.3;
+const MAX_HOLD = 300; // slots; winners above HOLD_IF_UP may run longer
+const HOLD_IF_UP = 1.6;
 
 // Pyramid adds: only into proven positions.
-const MAX_ADDS = Number(process.env.P_MAX_ADDS ?? 10);
-const MAX_SPENT = Number(process.env.P_MAX_SPENT ?? 0.8); // SOL per coin, probe included
-const ADD_SOL = Number(process.env.P_ADD_SOL ?? 0.3);
-const ADD_GROWTH = Number(process.env.P_ADD_GROWTH ?? 0.45);
-const ADD_COOLDOWN = Number(process.env.P_ADD_COOLDOWN ?? 25);
-const ADD_STEP = Number(process.env.P_ADD_STEP ?? 0.18); // price must be this far above the last add...
-const DIP_STEP = Number(process.env.P_DIP_STEP ?? 0.35); // ...or this far below it with profit banked in price
-const DIP_MULT_MIN = Number(process.env.P_DIP_MULT_MIN ?? 1.2);
-const ADD_MULT_MIN = Number(process.env.P_ADD_MULT_MIN ?? 0.92); // position value vs cost floor for any add
+const MAX_ADDS = 10;
+const MAX_SPENT = 0.8; // SOL per coin, probe included
+const ADD_SOL = 0.3;
+const ADD_GROWTH = 0.45;
+const ADD_COOLDOWN = 25;
+const ADD_STEP = 0.18; // price must be this far above the last add...
+const DIP_STEP = 0.35; // ...or this far below it with profit banked in price
+const DIP_MULT_MIN = 1.2;
+const ADD_MULT_MIN = 0.92; // position value vs cost floor for any add
 
 interface Tape { slot: number; buy: boolean; q: number; user: string }
 interface MintInfo {
@@ -216,7 +216,7 @@ await runBot({
     for (const [mint, holding] of state.positions) {
       equity += sellValue(mint, Number(holding.token_amount) / 1e15);
     }
-    const guardHalt = equity < Number(process.env.P_GUARD ?? 7.0);
+    const guardHalt = equity < 7.0;
     // Graduated sizing: order size scales down as marked equity falls, so a
     // bad window shrinks tickets instead of hitting a cliff-edge halt.
     const sizeScale = Math.min(1, Math.max(0.25, (equity - 6.5) / 3.5));
@@ -298,7 +298,7 @@ await runBot({
         if ((entriesCount.get(mint) ?? 0) >= MAX_ENTRIES) continue;
         if (slot - (lastExit.get(mint) ?? -1e9) < COOLDOWN) continue;
         if (slot - m.lastSlot > FRESH) continue;
-        if (m.buyersAll.size < Number(process.env.P_MIN_BUYERS_ALL ?? 20)) continue;
+        if (m.buyersAll.size < 20) continue;
         const c = curveOf(mint);
         if (!c || c.complete || c.rq < MIN_RQ || c.rq > MAX_RQ) continue;
         if (0.01 * c.rq < MIN_BUY) continue;
